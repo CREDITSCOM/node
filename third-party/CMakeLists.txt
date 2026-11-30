@@ -9,4 +9,8 @@ configure_third_party_compiler_flags()
 add_subdirectory(berkeleydb)
 add_subdirectory(lz4)
 add_subdirectory(rang)
-add_subdirectory(nameof)
+
+# nameof only needs its bundled header for the node build.
+add_library(nameof INTERFACE)
+target_include_directories(nameof INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/nameof/include")
+target_compile_features(nameof INTERFACE cxx_std_17)

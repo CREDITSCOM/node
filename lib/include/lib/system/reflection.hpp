@@ -12,10 +12,23 @@
 #define cswatch(x) cslog() << (#x) << " is " << (x)
 #define csunused(x) (void)(x)
 
-// compile time and rtti reflection in action, works only in methods.
-// if class/struct is not polimorphic - compile-time reflection, otherwise - run-time.
+// Use the dynamic type of polymorphic objects when RTTI is enabled.
+#if defined(NAMEOF_TYPE_RTTI_SUPPORTED)
+namespace cs::detail {
+template <typename T>
+constexpr auto reflectedClassName(T& object) {
+    if constexpr (std::is_polymorphic_v<T>) {
+        return NAMEOF_TYPE_RTTI(object);
+    } else {
+        return NAMEOF_TYPE(T);
+    }
+}
+}
+#define className() ::cs::detail::reflectedClassName(*this)
+#else
 #define className() NAMEOF_TYPE_EXPR(*this)
-#define classNameString() std::string(className()) + std::literals::string_literals::operator""s(" ")
+#endif
+#define classNameString() (std::string(className()) + ' ')
 
 #define funcName() __func__
 
